@@ -1,9 +1,10 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -15,83 +16,56 @@ jobs:
       - name: Install deps
         run: sudo apt update && sudo apt install -y fontforge python3-fontforge python3-fonttools p7zip jq
 
-      - name: Download Sarasa Gothic
-        run: |
-          wget -q $(curl 'https://api.github.com/repos/be5invis/Sarasa-Gothic/releases' | jq -r '.[0].assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-[0-9.]+\\.7z"))) | .[0]')
-          7zr x Sarasa*.7z
-          mkdir sarasa
-          mv Sarasa*.ttf sarasa
-
       - name: Download Font Patcher
         run: |
-          wget -q https://github.com/ryanoasis/nerd-fonts/raw/refs/heads/master/FontPatcher.zip
-          unzip FontPatcher.zip
+          wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.3.0/FontPatcher.zip
+          unzip -o FontPatcher.zip
 
-      - name: Copy Scripts
-        run: cp scripts/font-patcher font-patcher && cp scripts/otf2otc.py otf2otc.py
+      - name: Download Sarasa Gothic
+        run: |
+          api='https://api.github.com/repos/be5invis/Sarasa-Gothic/releases/latest'
+          wget -q $(curl "$api" | jq -r '.assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-[0-9.]+\\.7z"))) | .[0]')
+          7zr x SarasaTermSC-TTF-*.7z
+          mkdir sarasa
+          mv SarasaTermSC-*.ttf sarasa/
+          wget -q $(curl "$api" | jq -r '.assets | map(.browser_download_url) | map(select(test("SarasaTermSlabSC-TTF-[0-9.]+\\.7z"))) | .[0]')
+          7zr x SarasaTermSlabSC-TTF-*.7z
+          mkdir sarasa-slab
+          mv SarasaTermSlabSC-*.ttf sarasa-slab/
 
-      - name: Build Nerd Font
-        run: bash -xeu scripts/build
+      - name: Build Term SC
+        run: bash -xeu scripts/build sarasa "Sarasa Term SC" sarasa-nerd
 
-      - name: Display structure of the directory
-        run: ls -R
+      - name: Build Term SC Slab
+        run: bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
 
       - name: Get version
         id: get_version
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       - name: Create Release
-        id: create_release
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.RELEASE_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           name: Release ${{ steps.get_version.outputs.VERSION }}
           tag_name: ${{ steps.get_version.outputs.VERSION }}
           draft: false
           prerelease: false
 
-      - name: Upload Release Asset
+      - name: Upload Release Assets
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.RELEASE_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           files: |
-            sarasa-nerd/SarasaTermSCNerd.ttf.tar.gz
-            sarasa-nerd/SarasaTermSCNerd.ttc.tar.gz
-            sarasa-nerd/SarasaTermSCNerd.ttf.7z
-            sarasa-nerd/SarasaTermSCNerd.ttc.7z
-
-      - name: Clear files
-        run: |
-          rm -rvf *.7z
-          rm -rvf *.ttf
-          rm -rvf sarasa
-          rm -rvf sarasa-nerd
-
-      - name: Download Sarasa Gothic Unhinted
-        run: |
-          wget -q $(curl 'https://api.github.com/repos/be5invis/Sarasa-Gothic/releases' | jq -r '.[0].assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-Unhinted-[0-9.]+\\.7z"))) | .[0]')
-          7zr x Sarasa*.7z
-          mkdir sarasa
-          mv Sarasa*.ttf sarasa
-
-      - name: Build Nerd Font
-        run: bash -xeu scripts/build
-
-      - name: Rename file
-        run: |
-          cd sarasa-nerd
-          mv SarasaTermSCNerd.ttf.tar.gz SarasaTermSCNerd-Unhinted.ttf.tar.gz
-          mv SarasaTermSCNerd.ttc.tar.gz SarasaTermSCNerd-Unhinted.ttc.tar.gz
-          mv SarasaTermSCNerd.ttf.7z SarasaTermSCNerd-Unhinted.ttf.7z
-          mv SarasaTermSCNerd.ttc.7z SarasaTermSCNerd-Unhinted.ttc.7z
-          cd ..
-
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v2
-        with:
-          token: ${{ secrets.RELEASE_TOKEN }}
-          files: |
-            sarasa-nerd/SarasaTermSCNerd-Unhinted.ttf.tar.gz
-            sarasa-nerd/SarasaTermSCNerd-Unhinted.ttc.tar.gz
-            sarasa-nerd/SarasaTermSCNerd-Unhinted.ttf.7z
-            sarasa-nerd/SarasaTermSCNerd-Unhinted.ttc.7z
+            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttf.tar.gz
+            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttc.tar.gz
+            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttf.7z
+            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttc.7z
+            sarasa-nerd/symbols/SarasaTermSCNerdSymbols.ttf.tar.gz
+            sarasa-nerd/symbols/SarasaTermSCNerdSymbols.ttf.7z
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttf.tar.gz
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttc.tar.gz
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttf.7z
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttc.7z
+            sarasa-nerd-slab/symbols/SarasaTermSlabSCNerdSymbols.ttf.tar.gz
+            sarasa-nerd-slab/symbols/SarasaTermSlabSCNerdSymbols.ttf.7z

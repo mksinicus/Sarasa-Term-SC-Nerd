@@ -10,7 +10,7 @@ fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的�
 
 上游版本：
 
-- Sarasa Term SC：1.0.27
+- Sarasa Term SC：1.0.44
 - Nerd Font: 3.3.0
 - Font Patcher: 4.16.1
 
@@ -44,8 +44,33 @@ fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的�
 - 加入了`hdmx`表，解决了 windows 系统下的一些情况下无法严格对齐的问题。
 - 修正了`OS/2`表中的`panose`和`post`表中的`isFixedPitch`，使得字体被系统认出是等
   宽字体。
-- 在庞大的 `material design` 图标库中，只跳跃选择一部分图标，以避免`65534`的字符
-  数硬顶。
+- 不再为了 65535 的 glyph 硬顶裁减图标：符号放在独立的 `Nerd Symbols` 字体中，
+  包含完整的 Nerd Fonts 符号集（包括全部 material design 图标）。
+
+## Symbolless 与 Symbols
+
+从 Sarasa 1.0.44 起，源字体本身的 glyph 数已经很大，把 Nerd Fonts 的符号合并进
+Sarasa 本体就会超过 sfnt 格式 65535 个 glyph 的硬顶。本仓库因此把产物分成两个字体，
+配合字体的回退（fallback）功能使用：
+
+- `<Family> Nerd Symbolless`：10 个字重。只包含 Nerd 补丁对 Sarasa 本体做的改动
+  （命名、垂直度量归一、panose、`post.isFixedPitch`、`hdmx` 表），不加入任何符号
+  glyph。
+- `<Family> Nerd Symbols`：单个字体。包含全部 Nerd Fonts 符号（含完整的 material
+  design 图标），并以与 Sarasa 相同的度量（em、行高、单元格宽度）缩放定位——即
+  如果把这些符号合并进 Sarasa，它们本来的样子。
+
+使用时把 `Symbolless` 作为主字体，`Symbols` 放进回退列表。以 WezTerm 为例：
+
+```lua
+config.font = wezterm.font_with_fallback {
+  { family = "Sarasa Term SC Nerd Symbolless" },
+  { family = "Sarasa Term SC Nerd Symbols" },
+}
+```
+
+同时提供 Slab 变体：`Sarasa Term SC Slab Nerd Symbolless` 与
+`Sarasa Term SC Slab Nerd Symbols`。
 
 ## 安装
 
@@ -120,7 +145,8 @@ fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的�
 
 ## 使用
 
-在你的主题配置文件中，使用 `Sarasa Term SC Nerd`。
+在你的主题配置文件中，使用 `Sarasa Term SC Nerd Symbolless`，并把
+`Sarasa Term SC Nerd Symbols` 加入字体回退列表（见上一节）。
 
 ## 自己生成字体
 
@@ -128,21 +154,19 @@ fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的�
 # Install deps
 sudo apt update && sudo apt install -y fontforge python3-fontforge python3-fonttools p7zip jq
 
-# Download Sarasa Gothic
+# Download Sarasa Gothic (Term SC; for Slab use SarasaTermSlabSC-TTF-*.7z and "Sarasa Term SC Slab")
 wget -q $(curl 'https://api.github.com/repos/be5invis/Sarasa-Gothic/releases' | jq -r '.[0].assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-[0-9.]+\\.7z"))) | .[0]')
 7zr x Sarasa*.7z
 mkdir sarasa
 mv Sarasa*.ttf sarasa
 
-# Download Font Patcher
-wget -q https://github.com/ryanoasis/nerd-fonts/raw/refs/heads/master/FontPatcher.zip
-unzip FontPatcher.zip
+# Download Font Patcher (scripts/font-patcher is based on Nerd Fonts 3.3.0)
+wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.3.0/FontPatcher.zip
+unzip -o FontPatcher.zip
 
-# Copy Scripts
-cp scripts/font-patcher font-patcher && cp scripts/otf2otc.py otf2otc.py
-
-# name: Build Nerd
-bash -xeu scripts/build
+# Build Symbolless + Symbols pair
+bash -xeu scripts/build sarasa "Sarasa Term SC" sarasa-nerd
+# Slab variant: bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
 ```
 
 在 macOS 中，注意需要使用 fontforge 自带的 python
@@ -152,9 +176,3 @@ brew install fontforge
 pipenv --site-packages --python=/Applications/FontForge.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
 
 ```
-
-在合并`material design`图标时需要注意：
-- 虽然实际上`65535`是硬顶，但是`65535`在字体处理的很多地方被作为魔法数，所以用
-  `65534`作为硬顶。
-- 同一个字体，不同字体样式的图标数不同，斜体比常规体要多。为了避免硬顶，应当根据
-  斜体图标的数量来计算。
