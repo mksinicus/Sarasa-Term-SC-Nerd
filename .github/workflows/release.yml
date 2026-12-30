@@ -18,7 +18,7 @@ jobs:
 
       - name: Download Font Patcher
         run: |
-          wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.3.0/FontPatcher.zip
+          wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.5.1/FontPatcher.zip
           unzip -o FontPatcher.zip
 
       - name: Download Sarasa Gothic

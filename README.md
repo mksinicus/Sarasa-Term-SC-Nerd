@@ -5,14 +5,31 @@
 `Sarasa Term SC Nerd` 字体是以 [Sarasa Term
 SC](https://github.com/be5invis/Sarasa-Gothic)字体为基础，修改了[Nerd
 fonts](https://github.com/ryanoasis/nerd-fonts)字体补丁程序，然后用该程序将`Nerd
-fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的字体。该字体特别适合
+fonts`的改动应用到`Sarasa Term SC`，再经过一些后处理。该字体特别适合
 **简体中文**用户在**终端**或者**代码编辑器**中使用。
+
+本 fork 起产物拆成一对字体：`Nerd Symbolless`（Sarasa 本体）与 `Nerd Symbols`
+（Nerd Fonts 符号），配合字体回退一起使用，见下文「Symbolless 与 Symbols」。
 
 上游版本：
 
 - Sarasa Term SC：1.0.44
-- Nerd Font: 3.3.0
-- Font Patcher: 4.16.1
+- Nerd Font: 3.5.1
+- Font Patcher: 4.27.2
+
+## Fork 说明
+
+本仓库 fork 自 [laishulu/Sarasa-Term-SC-Nerd](https://github.com/laishulu/Sarasa-Term-SC-Nerd)。
+
+从 fork 起的改动：
+
+- 更新到 Sarasa-Gothic 1.0.44 与 Nerd Fonts 3.5.1（Font Patcher 4.27.2）。
+- 不再把符号合并进 Sarasa 本体，也不再为 65535 的 glyph 硬顶裁减 material design
+  图标：产物改为 `Symbolless`（10 字重，只含非字形改动）+ `Symbols`（完整 Nerd
+  Fonts 符号，单个 Regular），用字体回退配合。
+- 新增上游没有的 Slab 变体（`Sarasa Term SC Slab`）。
+- `scripts/font-patcher` 增加 `--sarasa-family` / `--sarasa-symbolless`；
+  `scripts/build`、release workflow 与 README 相应更新。
 
 ## 字体效果
 
@@ -38,7 +55,8 @@ fonts`合并入`Sarasa Term SC`, 再经过一些后处理，而最后形成的�
   [`Starship`](https://github.com/starship/starship)
 - 对一些符号进行了纵向拉伸，不会出现`Powerline`条带中高低不一，无法上下对齐的情
   况。
-- 原始`Sarasa Term SC`字体和`Sarasa Term SC Nerd`字体可以共存，不会产生冲突。
+- 原始`Sarasa Term SC`字体和本仓库的 `Sarasa Term SC Nerd Symbolless` /
+  `Sarasa Term SC Nerd Symbols`（以及 Slab 变体） family 名不同，可以共存，不会产生冲突。
 - 将 `OS/2` 表中的 `xAvgCharWidth` 属性进行了设置，避免了在 windows 系统下，一些
   不支持新版本 `OS/2` 表的软件中字距不正常的问题。
 - 加入了`hdmx`表，解决了 windows 系统下的一些情况下无法严格对齐的问题。
@@ -72,7 +90,21 @@ config.font = wezterm.font_with_fallback {
 同时提供 Slab 变体：`Sarasa Term SC Slab Nerd Symbolless` 与
 `Sarasa Term SC Slab Nerd Symbols`。
 
+文件名：
+
+- `SarasaTermSCNerdSymbolless-<Style>.ttf`（10 个字重）或合集 `SarasaTermSCNerdSymbolless.ttc`
+- `SarasaTermSCNerdSymbols-Regular.ttf`
+- Slab 变体：`SarasaTermSlabSCNerdSymbolless-<Style>.ttf` / `.ttc`，
+  `SarasaTermSlabSCNerdSymbols-Regular.ttf`
+
+主字体和 Symbols 两个都要安装。Symbols 只有单个 Regular 文件（符号不随字重变化），
+只作为回退字体使用。
+
 ## 安装
+
+> 下面的 brew tap 和 NUR 是上游 laishulu 的分发渠道，安装的是上游的一体版字体；
+> 本 fork 的 Symbolless + Symbols 版本请从本仓库的
+> [release](https://github.com/mksinicus/Sarasa-Term-SC-Nerd/releases) 下载。
 
 - MacOS 用户可以直接通过 cask 安装：
   ```sh
@@ -137,7 +169,9 @@ config.font = wezterm.font_with_fallback {
   ```
 
 - 手工下载安装：
-  - 前往 [release](https://github.com/laishulu/Sarasa-Term-SC-Nerd/releases) 下载
+  - 前往本仓库的 [release](https://github.com/mksinicus/Sarasa-Term-SC-Nerd/releases) 下载
+  - 下载 `…Symbolless.ttf.tar.gz`（或 `.ttc.tar.gz`）和 `…Symbols.ttf.tar.gz`，
+    解压后把两套字体都装上
   - 每个`ttf`文件是一个字体样式，`ttc`文件是所有样式的合集。
   
 **注意**:
@@ -152,22 +186,35 @@ config.font = wezterm.font_with_fallback {
 
 ```sh
 # Install deps
-sudo apt update && sudo apt install -y fontforge python3-fontforge python3-fonttools p7zip jq
+sudo apt update && sudo apt install -y fontforge python3-fontforge python3-fonttools p7zip unzip jq
 
-# Download Sarasa Gothic (Term SC; for Slab use SarasaTermSlabSC-TTF-*.7z and "Sarasa Term SC Slab")
-wget -q $(curl 'https://api.github.com/repos/be5invis/Sarasa-Gothic/releases' | jq -r '.[0].assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-[0-9.]+\\.7z"))) | .[0]')
-7zr x Sarasa*.7z
+api='https://api.github.com/repos/be5invis/Sarasa-Gothic/releases/latest'
+
+# Download Sarasa Gothic Term SC
+wget -q $(curl "$api" | jq -r '.assets | map(.browser_download_url) | map(select(test("SarasaTermSC-TTF-[0-9.]+\\.7z"))) | .[0]')
+7zr x SarasaTermSC-TTF-*.7z
 mkdir sarasa
-mv Sarasa*.ttf sarasa
+mv SarasaTermSC-*.ttf sarasa
 
-# Download Font Patcher (scripts/font-patcher is based on Nerd Fonts 3.3.0)
-wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.3.0/FontPatcher.zip
+# Download Sarasa Gothic Term Slab SC
+wget -q $(curl "$api" | jq -r '.assets | map(.browser_download_url) | map(select(test("SarasaTermSlabSC-TTF-[0-9.]+\\.7z"))) | .[0]')
+7zr x SarasaTermSlabSC-TTF-*.7z
+mkdir sarasa-slab
+mv SarasaTermSlabSC-*.ttf sarasa-slab
+
+# Download Font Patcher (scripts/font-patcher is based on Nerd Fonts 3.5.1)
+wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.5.1/FontPatcher.zip
 unzip -o FontPatcher.zip
 
-# Build Symbolless + Symbols pair
+# Build Symbolless + Symbols pairs
 bash -xeu scripts/build sarasa "Sarasa Term SC" sarasa-nerd
-# Slab variant: bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
+bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
 ```
+
+产物：`sarasa-nerd/base/` 下是 `SarasaTermSCNerdSymbolless-*.ttf` 和 `.ttc`，
+`sarasa-nerd/symbols/` 下是 `SarasaTermSCNerdSymbols-Regular.ttf`；Slab 变体在
+`sarasa-nerd-slab/` 下（`SarasaTermSlabSCNerd*`）。每个目录里同时生成 `.tar.gz` 和
+`.7z` 打包。
 
 在 macOS 中，注意需要使用 fontforge 自带的 python
 

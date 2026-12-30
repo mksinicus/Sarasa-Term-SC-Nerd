@@ -1,20 +1,7 @@
 diff --git a/font-patcher b/font-patcher
 --- a/font-patcher
 +++ b/font-patcher
-@@ -1,6 +1,6 @@
- #!/usr/bin/env python
- # coding=utf8
--# Nerd Fonts Version: 3.2.1
-+# Nerd Fonts Version: 3.3.0
- # Script version is further down
- 
- from __future__ import absolute_import, print_function, unicode_literals
-@@ -8,10 +8,18 @@
- # Change the script version when you edit this script:
- script_version = "4.16.1"
- 
--version = "3.2.1"
-+version = "3.3.0"
+@@ -12,6 +12,14 @@
  projectName = "Nerd Fonts"
  projectNameAbbreviation = "NF"
  projectNameSingular = projectName[:-1]
@@ -27,9 +14,9 @@ diff --git a/font-patcher b/font-patcher
 +looseName = "Sarasa Term SC Nerd"
 +compactName = "SarasaTermSCNerd"
  
- import sys
- import re
-@@ -187,7 +195,10 @@
+ import argparse
+ from enum import Enum
+@@ -195,7 +203,10 @@
          return -1 # invalid Panose info
      panose_mono = ((panose[0] == 2 and panose[3] == 9) or
                     (panose[0] == 3 and panose[3] == 3))
@@ -41,7 +28,7 @@ diff --git a/font-patcher b/font-patcher
  
  def panose_check_to_text(value, panose = False):
      """ Convert value from check_panose_monospaced() to human readable string """
-@@ -208,6 +219,10 @@
+@@ -216,6 +227,10 @@
  def is_monospaced(font):
      """ Check if a font is probably monospaced """
      # Some fonts lie (or have not any Panose flag set), spot check monospaced:
@@ -52,7 +39,7 @@ diff --git a/font-patcher b/font-patcher
      width = -1
      width_mono = True
      for glyph in [ 0x49, 0x4D, 0x57, 0x61, 0x69, 0x6d, 0x2E ]: # wide and slim glyphs 'I', 'M', 'W', 'a', 'i', 'm', '.'
-@@ -448,6 +463,13 @@
+@@ -494,6 +509,12 @@
              outfile = os.path.normpath(os.path.join(
                  sanitize_filename(self.args.outputdir, True),
                  sanitize_filename(fontname) + self.args.extension))
@@ -62,11 +49,10 @@ diff --git a/font-patcher b/font-patcher
 +                sanitize_filename(self.args.outputdir, True),
 +                f'{compactName}-{self.get_subfamily()}.ttf'
 +            ))
-+
              bitmaps = str()
              if len(sourceFont.bitmapSizes):
                  logger.debug("Preserving bitmaps %s", repr(sourceFont.bitmapSizes))
-@@ -505,6 +527,10 @@
+@@ -551,6 +572,10 @@
              logger.critical("Source font is a variable open type font (VF) and the patch results will most likely not be what you want")
          print(message)
  
@@ -77,38 +63,7 @@ diff --git a/font-patcher b/font-patcher
          if self.args.postprocess:
              subprocess.call([self.args.postprocess, outfile])
              print("\n")
-@@ -558,6 +584,10 @@
-                 additionalFontNameSuffix += " WEA"
-                 verboseAdditionalFontNameSuffix += " Plus Weather Icons"
- 
-+        # FOR SARASA: clean file name
-+        additionalFontNameSuffix = "" + projectNameSingular
-+        verboseAdditionalFontNameSuffix = "" + projectNameSingular
-+
-         # add mono signifier to beginning of name suffix
-         if self.args.single:
-             variant_abbrev = "M"
-@@ -569,11 +599,19 @@
-             variant_abbrev = ""
-             variant_full = ""
- 
-+        # FOR SARASA: clean file name
-+        variant_abbrev = ""
-+        variant_full = ""
-+
-         ps_suffix = projectNameAbbreviation + variant_abbrev + additionalFontNameSuffix
- 
-         # add 'Nerd Font' to beginning of name suffix
-         verboseAdditionalFontNameSuffix = " " + projectNameSingular + variant_full + verboseAdditionalFontNameSuffix
-         additionalFontNameSuffix = " " + projectNameSingular + variant_full + additionalFontNameSuffix
-+
-+        # FOR SARASA: clean file name
-+        additionalFontNameSuffix = "" + projectNameSingular
-+        verboseAdditionalFontNameSuffix = "" + projectNameSingular
- 
-         if FontnameParserOK and self.args.makegroups > 0:
-             user_supplied_name = False # User supplied names are kept unchanged
-@@ -622,6 +660,10 @@
+@@ -671,6 +696,10 @@
  
          # dont trust 'font.familyname'
          familyname = fontname
@@ -119,7 +74,7 @@ diff --git a/font-patcher b/font-patcher
  
          # fullname (filename) can always use long/verbose font name, even in windows
          if font.fullname != None:
-@@ -725,12 +767,14 @@
+@@ -774,14 +803,15 @@
              'Powerline': ''
          }
  
@@ -131,13 +86,15 @@ diff --git a/font-patcher b/font-patcher
              "* Website: https://www.nerdfonts.com\n"
              "* Version: " + version + "\n"
 -            "* Development Website: https://github.com/ryanoasis/nerd-fonts\n"
--            "* Changelog: https://github.com/ryanoasis/nerd-fonts/blob/-/changelog.md"
+-            "* Added icons' authors and copyright: https://github.com/ryanoasis/nerd-fonts/blob/-/src/glyphs/README.md"
 +            # "* Development Website: https://github.com/ryanoasis/nerd-fonts\n"
-+            # "* Changelog: https://github.com/ryanoasis/nerd-fonts/blob/-/changelog.md"
++            # "* Added icons' authors and copyright: https://github.com/ryanoasis/nerd-fonts/blob/-/src/glyphs/README.md"
          )
- 
+-
          familyname = replace_font_name(familyname, reservedFontNameReplacements)
-@@ -763,6 +807,29 @@
+         fullname   = replace_font_name(fullname,   reservedFontNameReplacements)
+         fontname   = replace_font_name(fontname,   reservedFontNameReplacements)
+@@ -812,6 +842,29 @@
                  n.inject_suffix(verboseAdditionalFontNameSuffix, ps_suffix, short_family)
              n.rename_font(font)
  
@@ -155,19 +112,19 @@ diff --git a/font-patcher b/font-patcher
 +        font.appendSFNTName(str("Chinese (PRC)"), str("Fullname"), zh_family(font.fullname))
 +
 +        font.appendSFNTName(str('English (US)'), str('Family'), font.familyname)
-+        font.appendSFNTName(str('Chinese (PRC)'), str('Family'), zh_family(font.familyname))
++        font.appendSFNTName(str("Chinese (PRC)"), str("Family"), zh_family(font.familyname))
 +        font.appendSFNTName(str('English (US)'), str('SubFamily'), en_subfamily(subFamily))
-+        font.appendSFNTName(str('Chinese (PRC)'), str('SubFamily'), zh_subfamily(subFamily))
++        font.appendSFNTName(str("Chinese (PRC)"), str("SubFamily"), zh_subfamily(subFamily))
 +
 +        font.appendSFNTName(str('English (US)'), str('Preferred Family'), font.familyname)
-+        font.appendSFNTName(str('Chinese (PRC)'), str('Preferred Family'), zh_family(font.familyname))
++        font.appendSFNTName(str("Chinese (PRC)"), str("Preferred Family"), zh_family(font.familyname))
 +        font.appendSFNTName(str('English (US)'), str('Preferred Styles'), en_subfamily(subFamily))
-+        font.appendSFNTName(str('Chinese (PRC)'), str('Preferred Styles'), zh_subfamily(subFamily))
++        font.appendSFNTName(str("Chinese (PRC)"), str("Preferred Styles"), zh_subfamily(subFamily))
 +
          font.comment = projectInfo
          font.fontlog = projectInfo
  
-@@ -776,6 +843,10 @@
+@@ -825,6 +878,10 @@
              self.sourceFont.version = str(self.sourceFont.cidversion) + ";" + projectName + " " + version
          self.sourceFont.sfntRevision = None # Auto-set (refreshed) by fontforge
          self.sourceFont.appendSFNTName(str('English (US)'), str('Version'), "Version " + self.sourceFont.version)
@@ -178,50 +135,16 @@ diff --git a/font-patcher b/font-patcher
          # The Version SFNT name is later reused by the NameParser for UniqueID
          # print("Version now is {}".format(sourceFont.version))
  
-@@ -841,7 +912,6 @@
-                 sys.exit(1)
-         if width_mono:
-             force_panose_monospaced(self.sourceFont)
--
- 
+@@ -905,7 +962,7 @@
      def setup_patch_set(self):
          """ Creates list of dicts to with instructions on copying glyphs from each symbol font into self.sourceFont """
-@@ -1121,11 +1191,11 @@
-         # Define the character ranges
-         # Symbol font ranges
-         self.patch_set = [
--            {'Enabled': True,                           'Name': "Seti-UI + Custom",        'Filename': "original-source.otf",                            'Exact': False, 'SymStart': 0xE4FA, 'SymEnd': 0xE5FF, 'SrcStart': 0xE5FA, 'ScaleRules': None,             'Attributes': SYM_ATTR_DEFAULT},
--            {'Enabled': True,                           'Name': "Heavy Angle Brackets",    'Filename': "extraglyphs.sfd",                                'Exact': True,  'SymStart': 0x276C, 'SymEnd': 0x2771, 'SrcStart': None,   'ScaleRules': HEAVY_SCALE_LIST, 'Attributes': SYM_ATTR_HEAVYBRACKETS},
-+            {'Enabled': (not self.args.sarasa_symbolless), 'Name': "Seti-UI + Custom",        'Filename': "original-source.otf",                            'Exact': False, 'SymStart': 0xE4FA, 'SymEnd': 0xE5FF, 'SrcStart': 0xE5FA, 'ScaleRules': None,             'Attributes': SYM_ATTR_DEFAULT},
-+            {'Enabled': (not self.args.sarasa_symbolless), 'Name': "Heavy Angle Brackets",    'Filename': "extraglyphs.sfd",                                'Exact': True,  'SymStart': 0x276C, 'SymEnd': 0x2771, 'SrcStart': None,   'ScaleRules': HEAVY_SCALE_LIST, 'Attributes': SYM_ATTR_HEAVYBRACKETS},
-             {'Enabled': box_enabled,                    'Name': "Box Drawing",             'Filename': "extraglyphs.sfd",                                'Exact': True,  'SymStart': 0x2500, 'SymEnd': 0x259F, 'SrcStart': None,   'ScaleRules': BOX_SCALE_LIST,   'Attributes': SYM_ATTR_BOX},
--            {'Enabled': True,                           'Name': "Progress Indicators",     'Filename': "extraglyphs.sfd",                               'Exact': True,  'SymStart': 0xEE00, 'SymEnd': 0xEE0B, 'SrcStart': None,   'ScaleRules': PROGR_SCALE_LIST, 'Attributes': SYM_ATTR_PROGRESS},
--            {'Enabled': True,                           'Name': "Devicons",                'Filename': "devicons/devicons.ttf",                          'Exact': False, 'SymStart': 0xE600, 'SymEnd': 0xE7E3, 'SrcStart': 0xE700, 'ScaleRules': DEVI_SCALE_LIST,  'Attributes': SYM_ATTR_DEFAULT},
-+            {'Enabled': (not self.args.sarasa_symbolless), 'Name': "Progress Indicators",     'Filename': "extraglyphs.sfd",                                'Exact': True,  'SymStart': 0xEE00, 'SymEnd': 0xEE0B, 'SrcStart': None,   'ScaleRules': PROGR_SCALE_LIST, 'Attributes': SYM_ATTR_PROGRESS},
-+            {'Enabled': (not self.args.sarasa_symbolless), 'Name': "Devicons",                'Filename': "devicons/devicons.ttf",                          'Exact': False, 'SymStart': 0xE600, 'SymEnd': 0xE7E3, 'SrcStart': 0xE700, 'ScaleRules': DEVI_SCALE_LIST,  'Attributes': SYM_ATTR_DEFAULT},
-             {'Enabled': self.args.powerline,            'Name': "Powerline Symbols",       'Filename': "powerline-symbols/PowerlineSymbols.otf",         'Exact': True,  'SymStart': 0xE0A0, 'SymEnd': 0xE0A2, 'SrcStart': None,   'ScaleRules': None,             'Attributes': SYM_ATTR_POWERLINE},
-             {'Enabled': self.args.powerline,            'Name': "Powerline Symbols",       'Filename': "powerline-symbols/PowerlineSymbols.otf",         'Exact': True,  'SymStart': 0xE0B0, 'SymEnd': 0xE0B3, 'SrcStart': None,   'ScaleRules': None,             'Attributes': SYM_ATTR_POWERLINE},
-             {'Enabled': self.args.powerlineextra,       'Name': "Powerline Extra Symbols", 'Filename': "powerline-extra/PowerlineExtraSymbols.otf",      'Exact': True,  'SymStart': 0xE0A3, 'SymEnd': 0xE0A3, 'SrcStart': None,   'ScaleRules': None,             'Attributes': SYM_ATTR_POWERLINE},
-@@ -1140,6 +1210,7 @@
-             {'Enabled': self.args.powersymbols,         'Name': "Power Symbols",           'Filename': "Unicode_IEC_symbol_font.otf",                    'Exact': True,  'SymStart': 0x2B58, 'SymEnd': 0x2B58, 'SrcStart': None,   'ScaleRules': None,             'Attributes': SYM_ATTR_DEFAULT},  # Heavy Circle (aka Power Off)
-             {'Enabled': False             ,             'Name': "Material legacy",         'Filename': "materialdesign/materialdesignicons-webfont.ttf", 'Exact': False, 'SymStart': 0xF001, 'SymEnd': 0xF847, 'SrcStart': 0xF500, 'ScaleRules': None,             'Attributes': SYM_ATTR_DEFAULT},
-             {'Enabled': self.args.material,             'Name': "Material",                'Filename': "materialdesign/MaterialDesignIconsDesktop.ttf",  'Exact': True,  'SymStart': 0xF0001,'SymEnd': 0xF1AF0,'SrcStart': None,   'ScaleRules': MDI_SCALE_LIST,   'Attributes': SYM_ATTR_DEFAULT},
-+
-             {'Enabled': self.args.weather,              'Name': "Weather Icons",           'Filename': "weather-icons/weathericons-regular-webfont.ttf", 'Exact': False, 'SymStart': 0xF000, 'SymEnd': 0xF0EB, 'SrcStart': 0xE300, 'ScaleRules': WEATH_SCALE_LIST, 'Attributes': SYM_ATTR_DEFAULT},
-             {'Enabled': self.args.fontlogos,            'Name': "Font Logos",              'Filename': "font-logos.ttf",                                 'Exact': True,  'SymStart': 0xF300, 'SymEnd': 0xF381, 'SrcStart': None,   'ScaleRules': None,             'Attributes': SYM_ATTR_DEFAULT},
-             {'Enabled': self.args.octicons,             'Name': "Octicons",                'Filename': "octicons/octicons.ttf",                          'Exact': False, 'SymStart': 0xF000, 'SymEnd': 0xF105, 'SrcStart': 0xF400, 'ScaleRules': OCTI_SCALE_LIST,  'Attributes': SYM_ATTR_DEFAULT},  # Magnifying glass
-@@ -1252,6 +1323,10 @@
-         # print("FINI hhea {} typo {} win {} use {}     {}      {}".format(hhea_btb, typo_btb, win_btb, use_typo, our_btb != hhea_btb, self.sourceFont.fontname))
  
-         self.font_dim = {'xmin': 0, 'ymin': 0, 'xmax': 0, 'ymax': 0, 'width' : 0, 'height': 0, 'iconheight': 0, 'ypadding': 0}
-+
-+        # FOR SARASA
-+        self.font_dim = {'xmin': 0, 'ymin': 0, 'xmax': 0, 'ymax': 0, 'width' : 0, 'height': 0, 'iconheight': 0, 'ypadding': 0, 'em': 0}
-+        self.font_dim['em'] = self.sourceFont.em
- 
-         if metrics == Metric.HHEA:
-             self.font_dim['ymin'] = self.sourceFont.hhea_descent - half_gap(self.sourceFont.hhea_linegap, False)
-@@ -1361,9 +1436,13 @@
+-        basics_enabled = True # This enables the standard patch sets that will always be patched in, regardless of other options
++        basics_enabled = not self.args.sarasa_symbolless # This enables the standard patch sets that will always be patched in, regardless of other options
+         box_enabled = basics_enabled and self.source_monospaced and not self.symbolsonly # Box glyph only for monospaced and not for Symbols Only
+         box_keep = False
+         if box_enabled or self.args.forcebox:
+@@ -1515,9 +1572,13 @@
          """ Get the target width (1 or 2 'cell') for a given stretch parameter """
          # For monospaced fonts all chars need to be maximum 'one' space wide
          # other fonts allows double width glyphs for 'pa' or if requested with '2'
@@ -236,12 +159,13 @@ diff --git a/font-patcher b/font-patcher
 +        #     return 1
 +        # return 2
  
-     def get_scale_factors(self, sym_dim, stretch, overlap=None):
-         """ Get scale in x and y as tuple """
-@@ -1791,6 +1870,10 @@
-                     return (scale, box)
-         return None
- 
+     def get_scale_pair_raw(self, sym_dim, stretch, overlap, force_mono_metrix=False):
+         """ Get scale in x and y as tuple ignoring 'pa' and 'xy' flags """
+@@ -2029,6 +2090,11 @@
+         ymax = self.font_dim["ymax"]
+         ymin = self.font_dim["ymin"]
+         return get_braille_font(self.sourceFont.em, width, ymax, ymin, self.args.braille, 0.6)
++
 +    # FOR SARASA: extract subFamily from font name
 +    def get_subfamily(self):
 +        file_name = self.args.font.split('.')[-2]
@@ -249,29 +173,30 @@ diff --git a/font-patcher b/font-patcher
  
  def half_gap(gap, top):
      """ Divides integer value into two new integers """
-@@ -2016,6 +2099,8 @@
-     expert_group.add_argument('--dry',                                     dest='dry_run',          default=False, action='store_true', help='Do neither patch nor store the font, to check naming')
+@@ -2269,6 +2335,8 @@
+     expert_group.add_argument('--experimental',                            dest='experimental',     default=[], action='extend', nargs=1, help='Enable experimental/unstable feature, get hints with "?" or "help"')
      expert_group.add_argument('--glyphdir',                                dest='glyphdir',         default=__dir__ + "/src/glyphs/", type=str, help='Path to glyphs to be used for patching')
-     expert_group.add_argument('--has-no-italic',                           dest='noitalic',         default=False, action='store_true', help='Font family does not have Italic (but Oblique), to help create correct RIBBI set')
+     expert_group.add_argument('--has-no-italic',                           dest='noitalic',         default=False, action='store_true', help='Font family does not have Italic (but Oblique/Slanted), to help create correct RIBBI set')
 +    expert_group.add_argument('--sarasa-family',                           dest='sarasa_family',    default=None, type=str,             help='FOR SARASA: override family name (e.g. "Sarasa Term SC Slab Nerd Symbolless")')
 +    expert_group.add_argument('--sarasa-symbolless',                       dest='sarasa_symbolless', default=False, action='store_true', help='FOR SARASA: do not add any symbol glyphs (base modifications only)')
-     expert_group.add_argument('-l', '--adjust-line-height',                dest='adjustLineHeight', default=False, action='store_true', help='Whether to adjust line heights (attempt to center powerline separators more evenly)')
      expert_group.add_argument('--metrics',                                 dest='metrics',          default=None, choices=get_metrics_names(), help='Select vertical metrics source (for problematic cases)')
      expert_group.add_argument('--name',                                    dest='force_name',       default=None, type=str,             help='Specify naming source (\'full\', \'postscript\', \'filename\', or concrete free name-string)')
-@@ -2087,6 +2172,12 @@
-             if not found:
+     expert_group.add_argument('--postprocess',                             dest='postprocess',      default=False, type=str,            help='Specify a Script for Post Processing')
+@@ -2374,6 +2442,13 @@
                  font_complete = False
          args.complete = font_complete
-+
+ 
 +    if args.sarasa_symbolless:
 +        args.complete = False
++        args.braille = False
 +        args.fontawesome = args.fontawesomeextension = args.fontlogos = False
 +        args.octicons = args.codicons = args.powersymbols = args.pomicons = False
 +        args.powerline = args.powerlineextra = args.material = args.weather = False
- 
-     if args.nonmono and args.single:
-         logger.warning("Specified contradicting --variable-width-glyphs and --use-single-width-glyph. Ignoring --variable-width-glyphs.")
-@@ -2176,6 +2267,11 @@
++
+     if args.forcemono:
+         args.single = True
+         if config.getboolean("Config", "abort-mono-patch", fallback=False):
+@@ -2485,6 +2560,11 @@
          version = git_version
      check_fontforge_min_version()
      (args, conf) = setup_arguments()
@@ -283,7 +208,7 @@ diff --git a/font-patcher b/font-patcher
      logger.debug("Naming mode %d", args.makegroups)
  
      patcher = font_patcher(args, conf)
-@@ -2210,6 +2306,62 @@
+@@ -2519,6 +2599,62 @@
      for f in sourceFonts:
          f.close()
  

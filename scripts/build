@@ -81,6 +81,7 @@ COPYFILE_DISABLE=1 tar -czvf "$base_compact.ttc.tar.gz" "$base_compact.ttc"
 7zr a -mx9 "$base_compact.ttf.7z" "$base_compact"-*.ttf
 7zr a -mx9 "$base_compact.ttc.7z" "$base_compact.ttc"
 
+cd "$root_dir"
 cd "$symbols_dir"
 COPYFILE_DISABLE=1 tar -czvf "$symbols_compact.ttf.tar.gz" "$symbols_compact-Regular.ttf"
 7zr a -mx9 "$symbols_compact.ttf.7z" "$symbols_compact-Regular.ttf"
