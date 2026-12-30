@@ -28,7 +28,9 @@ symbols_family="$family Nerd Symbols"
 compact_of() { echo "$1" | sed 's/SC Slab/Slab SC/; s/ //g'; }
 base_compact="$(compact_of "$base_family")"
 symbols_compact="$(compact_of "$symbols_family")"
+archive_compact="$(compact_of "$family Nerd")"
 
+out_dir="$(realpath -m "$out_dir")"
 base_dir="$out_dir/base"
 symbols_dir="$out_dir/symbols"
 template_dir="$out_dir/template"
@@ -73,16 +75,22 @@ python3 "$script_dir/filter-symbols.py" \
 mv "$symbols_dir/.$symbols_compact-Regular.ttf" \
   "$symbols_dir/$symbols_compact-Regular.ttf"
 
-# 3. Package
+# 3. Package: each archive holds one complete set (Symbolless + Symbols)
 cd "$base_dir"
 python3 "$script_dir/otf2otc.py" -o "$base_compact.ttc" "$base_compact"-*.ttf
-COPYFILE_DISABLE=1 tar -czvf "$base_compact.ttf.tar.gz" "$base_compact"-*.ttf
-COPYFILE_DISABLE=1 tar -czvf "$base_compact.ttc.tar.gz" "$base_compact.ttc"
-7zr a -mx9 "$base_compact.ttf.7z" "$base_compact"-*.ttf
-7zr a -mx9 "$base_compact.ttc.7z" "$base_compact.ttc"
 
-cd "$root_dir"
-cd "$symbols_dir"
-COPYFILE_DISABLE=1 tar -czvf "$symbols_compact.ttf.tar.gz" "$symbols_compact-Regular.ttf"
-7zr a -mx9 "$symbols_compact.ttf.7z" "$symbols_compact-Regular.ttf"
+staging="$(mktemp -d)"
+cp "$base_dir/$base_compact"-*.ttf "$staging/"
+cp "$base_dir/$base_compact.ttc" "$staging/"
+cp "$symbols_dir/$symbols_compact-Regular.ttf" "$staging/"
+cd "$staging"
+COPYFILE_DISABLE=1 tar -czvf "$base_dir/$archive_compact.ttf.tar.gz" \
+  "$base_compact"-*.ttf "$symbols_compact-Regular.ttf"
+COPYFILE_DISABLE=1 tar -czvf "$base_dir/$archive_compact.ttc.tar.gz" \
+  "$base_compact.ttc" "$symbols_compact-Regular.ttf"
+7zr a -mx9 "$base_dir/$archive_compact.ttf.7z" \
+  "$base_compact"-*.ttf "$symbols_compact-Regular.ttf"
+7zr a -mx9 "$base_dir/$archive_compact.ttc.7z" \
+  "$base_compact.ttc" "$symbols_compact-Regular.ttf"
+rm -rf "$staging"
 cd "$root_dir"

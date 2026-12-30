@@ -57,15 +57,11 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
-            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttf.tar.gz
-            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttc.tar.gz
-            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttf.7z
-            sarasa-nerd/base/SarasaTermSCNerdSymbolless.ttc.7z
-            sarasa-nerd/symbols/SarasaTermSCNerdSymbols.ttf.tar.gz
-            sarasa-nerd/symbols/SarasaTermSCNerdSymbols.ttf.7z
-            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttf.tar.gz
-            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttc.tar.gz
-            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttf.7z
-            sarasa-nerd-slab/base/SarasaTermSlabSCNerdSymbolless.ttc.7z
-            sarasa-nerd-slab/symbols/SarasaTermSlabSCNerdSymbols.ttf.tar.gz
-            sarasa-nerd-slab/symbols/SarasaTermSlabSCNerdSymbols.ttf.7z
+            sarasa-nerd/base/SarasaTermSCNerd.ttf.tar.gz
+            sarasa-nerd/base/SarasaTermSCNerd.ttf.7z
+            sarasa-nerd/base/SarasaTermSCNerd.ttc.tar.gz
+            sarasa-nerd/base/SarasaTermSCNerd.ttc.7z
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerd.ttf.tar.gz
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerd.ttf.7z
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerd.ttc.tar.gz
+            sarasa-nerd-slab/base/SarasaTermSlabSCNerd.ttc.7z

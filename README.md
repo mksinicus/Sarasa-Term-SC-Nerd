@@ -100,6 +100,10 @@ config.font = wezterm.font_with_fallback {
 主字体和 Symbols 两个都要安装。Symbols 只有单个 Regular 文件（符号不随字重变化），
 只作为回退字体使用。
 
+发布资产按变体打包，每个变体 4 个包（Term SC：`SarasaTermSCNerd.ttf.tar.gz` / `.7z`、
+`SarasaTermSCNerd.ttc.tar.gz` / `.7z`；Slab：`SarasaTermSlabSCNerd.*`），每个包都同时
+包含该变体的 Symbolless 与 Symbols，解压后全部安装即可。
+
 ## 安装
 
 > 下面的 brew tap 和 NUR 是上游 laishulu 的分发渠道，安装的是上游的一体版字体；
@@ -170,12 +174,12 @@ config.font = wezterm.font_with_fallback {
 
 - 手工下载安装：
   - 前往本仓库的 [release](https://github.com/mksinicus/Sarasa-Term-SC-Nerd/releases) 下载
-  - 下载 `…Symbolless.ttf.tar.gz`（或 `.ttc.tar.gz`）和 `…Symbols.ttf.tar.gz`，
-    解压后把两套字体都装上
+  - 下载 `SarasaTermSCNerd.ttf.tar.gz`（或 `.ttc.tar.gz`；Slab 为 `SarasaTermSlabSCNerd.*`），
+    解压后把里面的 Symbolless 与 Symbols 字体都装上
   - 每个`ttf`文件是一个字体样式，`ttc`文件是所有样式的合集。
-  
+
 **注意**:
-如果本字体在你的系统中渲染得慢，你需要下载安装无字形微调（`Unhinted`）版本的字体。
+本仓库只提供 Hinted 版本，不提供无字形微调（`Unhinted`）变体。
 
 ## 使用
 
@@ -213,8 +217,9 @@ bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
 
 产物：`sarasa-nerd/base/` 下是 `SarasaTermSCNerdSymbolless-*.ttf` 和 `.ttc`，
 `sarasa-nerd/symbols/` 下是 `SarasaTermSCNerdSymbols-Regular.ttf`；Slab 变体在
-`sarasa-nerd-slab/` 下（`SarasaTermSlabSCNerd*`）。每个目录里同时生成 `.tar.gz` 和
-`.7z` 打包。
+`sarasa-nerd-slab/` 下（`SarasaTermSlabSCNerd*`）。打包在 `base/` 下生成
+`SarasaTermSCNerd.ttf.tar.gz` / `.ttc.tar.gz` / `.ttf.7z` / `.ttc.7z`，每个包包含
+Symbolless 与 Symbols 两个字体。
 
 在 macOS 中，注意需要使用 fontforge 自带的 python
 
