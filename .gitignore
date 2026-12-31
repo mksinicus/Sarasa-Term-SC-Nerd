@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+
+# FontPatcher.zip extracted files
+/font-patcher
+/bin/
+/src/
+/glyphnames.json
+/readme.md
+
+# Sarasa release sources and build outputs
+/sarasa/
+/sarasa-slab/
+/sarasa-nerd/
+/sarasa-nerd-slab/

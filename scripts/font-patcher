@@ -2335,7 +2335,7 @@ def setup_arguments():
     expert_group.add_argument('--experimental',                            dest='experimental',     default=[], action='extend', nargs=1, help='Enable experimental/unstable feature, get hints with "?" or "help"')
     expert_group.add_argument('--glyphdir',                                dest='glyphdir',         default=__dir__ + "/src/glyphs/", type=str, help='Path to glyphs to be used for patching')
     expert_group.add_argument('--has-no-italic',                           dest='noitalic',         default=False, action='store_true', help='Font family does not have Italic (but Oblique/Slanted), to help create correct RIBBI set')
-    expert_group.add_argument('--sarasa-family',                           dest='sarasa_family',    default=None, type=str,             help='FOR SARASA: override family name (e.g. "Sarasa Term SC Slab Nerd Symbolless")')
+    expert_group.add_argument('--sarasa-family',                           dest='sarasa_family',    default=None, type=str,             help='FOR SARASA: override family name (e.g. "Sarasa Term Slab SC Nerd Symbolless")')
     expert_group.add_argument('--sarasa-symbolless',                       dest='sarasa_symbolless', default=False, action='store_true', help='FOR SARASA: do not add any symbol glyphs (base modifications only)')
     expert_group.add_argument('--metrics',                                 dest='metrics',          default=None, choices=get_metrics_names(), help='Select vertical metrics source (for problematic cases)')
     expert_group.add_argument('--name',                                    dest='force_name',       default=None, type=str,             help='Specify naming source (\'full\', \'postscript\', \'filename\', or concrete free name-string)')
@@ -2563,8 +2563,7 @@ def main():
     global looseName, compactName
     if args.sarasa_family:
         looseName = args.sarasa_family
-        # Follow the Sarasa Slab source PostScript naming: "Term SC Slab" -> "Term Slab SC"
-        compactName = looseName.replace("SC Slab", "Slab SC").replace(" ", "")
+        compactName = looseName.replace(" ", "")
     logger.debug("Naming mode %d", args.makegroups)
 
     patcher = font_patcher(args, conf)

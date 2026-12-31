@@ -27,9 +27,11 @@ fonts`的改动应用到`Sarasa Term SC`，再经过一些后处理。该字体�
 - 不再把符号合并进 Sarasa 本体，也不再为 65535 的 glyph 硬顶裁减 material design
   图标：产物改为 `Symbolless`（10 字重，只含非字形改动）+ `Symbols`（完整 Nerd
   Fonts 符号，单个 Regular），用字体回退配合。
-- 新增上游没有的 Slab 变体（`Sarasa Term SC Slab`）。
+- 新增上游没有的 Slab 变体（`Sarasa Term Slab SC`）。
 - `scripts/font-patcher` 增加 `--sarasa-family` / `--sarasa-symbolless`；
-  `scripts/build`、release workflow 与 README 相应更新。
+  `scripts/build.nu`（Nushell 重写，Python 依赖用 uv 管理）取代上游的 bash
+  `scripts/build`；不再使用上游的 GitHub Actions release workflow。
+- 只发布 7z 压缩包，不再打包 tar.gz。
 
 ## 字体效果
 
@@ -48,7 +50,7 @@ fonts`的改动应用到`Sarasa Term SC`，再经过一些后处理。该字体�
 - `Sarasa Term SC` 是极少数做到中文和英文 2:1 严格对齐的字体，特别适合用来写代
   码, 以及中英文混合的字符式表格的对齐等。而且该字体字重全面，共包含十个：
   ExtraLight, ExtraLightItalic, Light, LightItalic, Regular, Italic, SemiBold,
-  SemiBoldItalic, ExtraBold, ExtraBoldItalic.
+  SemiBoldItalic, Bold, BoldItalic.
 - `Nerd fonts` 提供了很多图标字体，特别适合各种
   Shell(zsh/bash...)/Vim/NeoVim/Emacs/lsd/eza...的主题， 例如
   [`Powerline`](https://github.com/powerline/powerline)，
@@ -87,8 +89,8 @@ config.font = wezterm.font_with_fallback {
 }
 ```
 
-同时提供 Slab 变体：`Sarasa Term SC Slab Nerd Symbolless` 与
-`Sarasa Term SC Slab Nerd Symbols`。
+同时提供 Slab 变体：`Sarasa Term Slab SC Nerd Symbolless` 与
+`Sarasa Term Slab SC Nerd Symbols`。
 
 文件名：
 
@@ -100,9 +102,10 @@ config.font = wezterm.font_with_fallback {
 主字体和 Symbols 两个都要安装。Symbols 只有单个 Regular 文件（符号不随字重变化），
 只作为回退字体使用。
 
-发布资产按变体打包，每个变体 4 个包（Term SC：`SarasaTermSCNerd.ttf.tar.gz` / `.7z`、
-`SarasaTermSCNerd.ttc.tar.gz` / `.7z`；Slab：`SarasaTermSlabSCNerd.*`），每个包都同时
-包含该变体的 Symbolless 与 Symbols，解压后全部安装即可。
+发布资产按变体打包，每个变体 2 个 7z 包（Term SC：`SarasaTermSCNerd.ttf.7z`、
+`SarasaTermSCNerd.ttc.7z`；Slab：`SarasaTermSlabSCNerd.ttf.7z`、
+`SarasaTermSlabSCNerd.ttc.7z`），每个包都同时包含该变体的 Symbolless 与 Symbols，
+解压后全部安装即可。
 
 ## 安装
 
@@ -174,7 +177,7 @@ config.font = wezterm.font_with_fallback {
 
 - 手工下载安装：
   - 前往本仓库的 [release](https://github.com/mksinicus/Sarasa-Term-SC-Nerd/releases) 下载
-  - 下载 `SarasaTermSCNerd.ttf.tar.gz`（或 `.ttc.tar.gz`；Slab 为 `SarasaTermSlabSCNerd.*`），
+  - 下载 `SarasaTermSCNerd.ttf.7z`（或 `.ttc.7z`；Slab 为 `SarasaTermSlabSCNerd.*`），
     解压后把里面的 Symbolless 与 Symbols 字体都装上
   - 每个`ttf`文件是一个字体样式，`ttc`文件是所有样式的合集。
 
@@ -188,9 +191,12 @@ config.font = wezterm.font_with_fallback {
 
 ## 自己生成字体
 
+依赖：[Nushell](https://www.nushell.sh/)（`nu`）、[uv](https://docs.astral.sh/uv/)、
+fontforge 及其 Python 绑定、7zip、`jq`、`wget`、`unzip`。
+
 ```sh
-# Install deps
-sudo apt update && sudo apt install -y fontforge python3-fontforge python3-fonttools p7zip unzip jq
+# Install deps (Ubuntu 示例，fontforge Python 绑定需能被 uv 环境 import)
+sudo apt update && sudo apt install -y fontforge 7zip jq unzip wget
 
 api='https://api.github.com/repos/be5invis/Sarasa-Gothic/releases/latest'
 
@@ -210,21 +216,17 @@ mv SarasaTermSlabSC-*.ttf sarasa-slab
 wget -q https://github.com/ryanoasis/nerd-fonts/raw/v3.5.1/FontPatcher.zip
 unzip -o FontPatcher.zip
 
-# Build Symbolless + Symbols pairs
-bash -xeu scripts/build sarasa "Sarasa Term SC" sarasa-nerd
-bash -xeu scripts/build sarasa-slab "Sarasa Term SC Slab" sarasa-nerd-slab
+# Create the uv environment and build both variants
+uv sync
+nu scripts/build.nu
 ```
+
+`scripts/build.nu` 一次构建两个变体（需在仓库根目录运行）。若 fontforge 的 Python
+绑定不在 uv 解释器可见的位置，设置 `PYTHONPATH` 指向其 site-packages；
+`scripts/build.nu` 顶部的 `FONTFORGE_SITE` 是给本机 Nix 环境写的例子，该路径存在
+时会自动设 `PYTHONPATH`。
 
 产物：`sarasa-nerd/base/` 下是 `SarasaTermSCNerdSymbolless-*.ttf` 和 `.ttc`，
 `sarasa-nerd/symbols/` 下是 `SarasaTermSCNerdSymbols-Regular.ttf`；Slab 变体在
 `sarasa-nerd-slab/` 下（`SarasaTermSlabSCNerd*`）。打包在 `base/` 下生成
-`SarasaTermSCNerd.ttf.tar.gz` / `.ttc.tar.gz` / `.ttf.7z` / `.ttc.7z`，每个包包含
-Symbolless 与 Symbols 两个字体。
-
-在 macOS 中，注意需要使用 fontforge 自带的 python
-
-```sh
-brew install fontforge
-pipenv --site-packages --python=/Applications/FontForge.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
-
-```
+`SarasaTermSCNerd.ttf.7z` / `.ttc.7z`，每个包包含 Symbolless 与 Symbols 两个字体。
